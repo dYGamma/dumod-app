@@ -1,0 +1,4 @@
+.gitattributes export-ignore
+.github/workflows export-ignore
+.github/sync_stable.py export-ignore
+.github/stable-public.pem export-ignore

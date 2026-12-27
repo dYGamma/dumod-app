@@ -1,0 +1,27 @@
+name: Синхронизация стабильной версии
+on:
+  schedule:
+    - cron: "7,17,27,37,47,57 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dumod-stable
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'dYGamma/dumod-app' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Проверить подпись, обновить страницу и выпуск
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/sync_stable.py
