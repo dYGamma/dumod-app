@@ -87,8 +87,8 @@ def latest():
     return tag[1:]
 
 
-def release(version, game, notes):
-    body = f"""{notes}
+def release_body(game, notes):
+    return f"""{notes}
 
 [Скачать dumod для Windows]({SITE}) после входа в аккаунт. Версия клиента «Мира танков» {game}.
 
@@ -97,12 +97,15 @@ def release(version, game, notes):
 Отдельные моды могут нарушать правила игры и привести к блокировке аккаунта.
 
 В архивах «Source code» ниже лежит только страница программы."""
+
+
+def release(version, game, notes):
     subprocess.run(["gh", "release", "create", "v" + version, "--repo", REPO,
                     "--verify-tag", "--latest", "--title", "dumod " + version,
-                    "--notes-file", "-"], input=body.encode(), check=True)
+                    "--notes-file", "-"], input=release_body(game, notes).encode(), check=True)
 
 
-def sync(feed):
+def sync(feed, published, create_release):
     if not feed:
         print("No stable release")
         return
@@ -111,7 +114,6 @@ def sync(feed):
     path = Path("README.md")
     text = path.read_text(encoding="utf-8")
     (current, client), = re.findall(LABEL, text)
-    published = latest()
     if rank(version) < max(rank(current), rank(published)):
         print("Older stable feed, preserving published history")
         return
@@ -143,9 +145,9 @@ def sync(feed):
             refs.append("refs/tags/" + tag)
         git("push", "--atomic", "origin", *refs)
     if published != version:
-        release(version, game, notes)
+        create_release(version, game, notes)
     print(f"Published {tag}")
 
 
 if __name__ == "__main__":
-    sync(read_feed())
+    sync(read_feed(), latest(), release)
